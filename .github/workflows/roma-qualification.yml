@@ -16,6 +16,7 @@ concurrency:
 env:
   ARTIFACTS: |
     docs/defs.md.generated
+  TOMATO_BAZEL_REGISTRY: https://registry.tbzl.dev
   BAZEL_REGISTRY: https://bcr.bazel.build
 
 jobs:
@@ -67,6 +68,7 @@ jobs:
           release-token: ${{ steps.roma_read.outputs.token }}
           resolve-native-modules: 'true'
           registries: |
+            ${{ env.TOMATO_BAZEL_REGISTRY }}
             ${{ env.BAZEL_REGISTRY }}
           build-args: "//docs/..."
           test-args: "//docs/..."
@@ -145,7 +147,7 @@ jobs:
           printf 'BAZEL_OUTPUT_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
           bazel --version
           bazel --nosystem_rc --nohome_rc --output_user_root="$scratch" build \
-            --registry="$BAZEL_REGISTRY" \
+            --registry="$TOMATO_BAZEL_REGISTRY" --registry="$BAZEL_REGISTRY" \
             --remote_cache= --remote_executor= --jobs=4 \
             //docs/...
       - name: Test with Bazel
@@ -154,7 +156,7 @@ jobs:
         shell: bash
         run: |
           bazel --nosystem_rc --nohome_rc --output_user_root="$BAZEL_OUTPUT_ROOT" test \
-            --registry="$BAZEL_REGISTRY" \
+            --registry="$TOMATO_BAZEL_REGISTRY" --registry="$BAZEL_REGISTRY" \
             --remote_cache= --remote_executor= --jobs=4 \
             --test_output=errors //docs/...
       - name: Record artifact hashes and missing paths
@@ -244,3 +246,4 @@ jobs:
             exit 1
           fi
           echo 'All expected artifact bytes match, and both lanes passed.' | tee -a "$GITHUB_STEP_SUMMARY"
+
