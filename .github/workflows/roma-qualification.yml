@@ -146,7 +146,7 @@ jobs:
           bazel --version
           bazel --nosystem_rc --nohome_rc --output_user_root="$scratch" build \
             --registry="$BAZEL_REGISTRY" \
-            --remote_cache= --remote_executor= \
+            --remote_cache= --remote_executor= --jobs=4 \
             //docs/...
       - name: Test with Bazel
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' && env.BAZEL_OUTPUT_ROOT != '' }}
@@ -155,7 +155,7 @@ jobs:
         run: |
           bazel --nosystem_rc --nohome_rc --output_user_root="$BAZEL_OUTPUT_ROOT" test \
             --registry="$BAZEL_REGISTRY" \
-            --remote_cache= --remote_executor= \
+            --remote_cache= --remote_executor= --jobs=4 \
             --test_output=errors //docs/...
       - name: Record artifact hashes and missing paths
         if: ${{ !cancelled() }}
