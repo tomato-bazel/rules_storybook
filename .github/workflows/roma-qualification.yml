@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  DO_NOT_TRACK: '1'
   ARTIFACTS: |
     docs/defs.md.generated
   TOMATO_REGISTRY: https://registry.tbzl.dev
@@ -86,6 +87,7 @@ jobs:
             --jobs=2
             //docs/...
           test-args: |
+            --jobs=2
             //docs/...
       - name: Record artifact hashes and missing paths
         if: ${{ !cancelled() }}
