@@ -29,10 +29,10 @@ extractors) can consume builds without re-running storybook.
 <pre>
 load("@rules_storybook//storybook:defs.bzl", "storybook_build")
 
-storybook_build(<a href="#storybook_build-name">name</a>, <a href="#storybook_build-deps">deps</a>, <a href="#storybook_build-srcs">srcs</a>, <a href="#storybook_build-data">data</a>, <a href="#storybook_build-storybook_bin">storybook_bin</a>)
+storybook_build(<a href="#storybook_build-name">name</a>, <a href="#storybook_build-deps">deps</a>, <a href="#storybook_build-srcs">srcs</a>, <a href="#storybook_build-data">data</a>, <a href="#storybook_build-app_root">app_root</a>, <a href="#storybook_build-config_dir">config_dir</a>)
 </pre>
 
-Run `storybook build` and emit `storybook-static` as a tree artifact.
+Run `storybook build` (shell-free, over a real-file staged tree) and emit `storybook-static` as a tree artifact.
 
 **ATTRIBUTES**
 
@@ -40,10 +40,11 @@ Run `storybook build` and emit `storybook-static` as a tree artifact.
 | Name  | Description | Type | Mandatory | Default |
 | :------------- | :------------- | :------------- | :------------- | :------------- |
 | <a id="storybook_build-name"></a>name |  A unique name for this target.   | <a href="https://bazel.build/concepts/labels#target-names">Name</a> | required |  |
-| <a id="storybook_build-deps"></a>deps |  Workspace + npm targets imported by stories. Brought into runfiles.   | <a href="https://bazel.build/concepts/labels">List of labels</a> | optional |  `[]`  |
-| <a id="storybook_build-srcs"></a>srcs |  All Storybook config + story files.   | <a href="https://bazel.build/concepts/labels">List of labels</a> | required |  |
-| <a id="storybook_build-data"></a>data |  Additional runtime files (e.g. service worker bundle).   | <a href="https://bazel.build/concepts/labels">List of labels</a> | optional |  `[]`  |
-| <a id="storybook_build-storybook_bin"></a>storybook_bin |  Storybook CLI target, typically `:node_modules/storybook/dir`.   | <a href="https://bazel.build/concepts/labels">Label</a> | required |  |
+| <a id="storybook_build-deps"></a>deps |  Workspace + npm targets the stories/config import. Include the package-local `:node_modules` link tree — its COMPILED packages are what Storybook resolves against.   | <a href="https://bazel.build/concepts/labels">List of labels</a> | optional |  `[]`  |
+| <a id="storybook_build-srcs"></a>srcs |  All Storybook config + story files + staticDirs content, staged as real files into the build sandbox.   | <a href="https://bazel.build/concepts/labels">List of labels</a> | required |  |
+| <a id="storybook_build-data"></a>data |  Extra files to stage alongside srcs.   | <a href="https://bazel.build/concepts/labels">List of labels</a> | optional |  `[]`  |
+| <a id="storybook_build-app_root"></a>app_root |  Package dir the srcs are rooted at (used for staging + the node_modules path). Empty (the default) = the workspace root.   | String | optional |  `""`  |
+| <a id="storybook_build-config_dir"></a>config_dir |  Storybook config dir, relative to `app_root`.   | String | optional |  `".storybook"`  |
 
 
 <a id="storybook_manifest"></a>
@@ -95,7 +96,7 @@ A `storybook build` output tree.
 <pre>
 load("@rules_storybook//storybook:defs.bzl", "storybook_dev")
 
-storybook_dev(<a href="#storybook_dev-name">name</a>, <a href="#storybook_dev-port">port</a>, <a href="#storybook_dev-kwargs">**kwargs</a>)
+storybook_dev(<a href="#storybook_dev-name">name</a>, <a href="#storybook_dev-port">port</a>, <a href="#storybook_dev-prebuilt">prebuilt</a>, <a href="#storybook_dev-kwargs">**kwargs</a>)
 </pre>
 
 `bazel run //...:NAME` invokes `pnpm exec storybook dev`.
@@ -112,6 +113,7 @@ job. This macro is the dev-loop counterpart.
 | :------------- | :------------- | :------------- |
 | <a id="storybook_dev-name"></a>name |  target name.   |  none |
 | <a id="storybook_dev-port"></a>port |  dev server port. Defaults to `6006`.   |  `"6006"` |
+| <a id="storybook_dev-prebuilt"></a>prebuilt |  dict of `{repo_relative_dir: target}` — Bazel-built artifacts staged into the LIVE workspace at `repo_relative_dir` before `storybook dev` starts. The dev server resolves from the workspace (not bazel-out), so any prebuilt artifact a Storybook addon asserts (e.g. an addon's `dist/` service worker) must be present there. Listing it here keeps `bazel run` a single fresh-repo command: it builds the artifact, stages it (read-only bazel outputs are made writable), and launches. E.g. `{"packages/storybook-addon/dist": "//packages/storybook-addon:bundle"}`. The staged dirs should be gitignored (they are build outputs).   |  `{}` |
 | <a id="storybook_dev-kwargs"></a>kwargs |  forwarded to the underlying `sh_binary` (e.g. `tags`).   |  none |
 
 
