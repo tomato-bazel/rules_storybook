@@ -4,6 +4,16 @@ All notable changes to rules_storybook. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers
 mirror the published bazel-registry entries.
 
+## 0.2.0 — `storybook_addon`, and `storybook_build` without a shell
+
+- `storybook_build` copies its sources with `copy_to_directory` and calls
+  Storybook's build function from Node. No shell commands, and first-party
+  packages resolve to their compiled files. New `root_paths` attribute.
+- New `storybook_addon` macro (`storybook/addon.bzl`): bundles an addon's
+  manager, preview and preset entries with rules_bun into an `npm_package`.
+- `storybook_dev` takes `prebuilt`, a map from directory to target, and stages
+  those artifacts into the workspace before it starts.
+
 ## 0.1.0 — initial release
 
 - Initial release of Bazel rules for [Storybook]: hermetic
