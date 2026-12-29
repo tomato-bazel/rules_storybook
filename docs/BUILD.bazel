@@ -1,24 +1,18 @@
-load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
-load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
-load("@stardoc//stardoc:stardoc.bzl", "stardoc")
+load("@rules_readme//readme:module.bzl", "api_docs", "module_readme")
 
-package(default_visibility = ["//visibility:public"])
-
-stardoc(
-    name = "defs_doc",
-    out = "defs.md.generated",
-    input = "//storybook:defs.bzl",
-    deps = ["//storybook:defs_bzl"],
-)
-
-diff_test(
-    name = "defs_doc_up_to_date",
-    file1 = "defs.md",
-    file2 = ":defs_doc",
-)
-
-sh_binary(
+# bazel run //docs:update writes these pages from the docstrings.
+api_docs(
     name = "update",
-    srcs = ["update.sh"],
-    data = [":defs_doc"],
+    docs = {
+        "defs.md": [
+            "//storybook:defs.bzl",
+            "//storybook:defs_bzl",
+        ],
+    },
+)
+
+# The README is generated: edit README.md.tmpl, then bazel run //docs:module_readme.write.
+module_readme(
+    name = "module_readme",
+    template = "README.md.tmpl",
 )
